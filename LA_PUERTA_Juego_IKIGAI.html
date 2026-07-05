@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>La Puerta — nueve órdenes, un motivo · IKIGAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --carbon:#1a1a17;
+  --carbon-2:#242420;
+  --marfil:#f6f4ef;
+  --tarjeta:#fcfaf5;
+  --tinta:#2a2823;
+  --tinta-suave:#6b6659;
+  --champan:#b08d57;
+  --champan-osc:#937444;
+  --linea:#e6e0d2;
+  --linea-osc:#3a3831;
+  --verde:#4a7c59;
+  --verde-suave:#eaf0e9;
+  --rojo:#a3402f;
+  --rojo-suave:#f5e8e4;
+  --ambar:#b9822e;
+  --ambar-suave:#f4ecdd;
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Hanken Grotesk',-apple-system,'Helvetica Neue',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{background:var(--marfil);color:var(--tinta);font-family:var(--sans);font-size:16.5px;line-height:1.6;min-height:100vh;}
+.num{font-variant-numeric:tabular-nums;}
+button{font-family:var(--sans);cursor:pointer;}
+a{color:inherit;}
+
+/* ---------- header persistente ---------- */
+#hud{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--linea);display:none;}
+#hud .in{max-width:680px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+#hud .patrimonio{display:flex;flex-direction:column;line-height:1.15;}
+#hud .patrimonio .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-suave);font-weight:600;}
+#hud .patrimonio .val{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em;}
+#hud .patrimonio .val.up{color:var(--verde);}
+#hud .patrimonio .val.down{color:var(--rojo);}
+.sello{display:flex;align-items:center;gap:8px;border:1px solid var(--linea);background:var(--tarjeta);border-radius:999px;padding:6px 14px 6px 8px;}
+.sello .disco{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9a76b,var(--champan) 55%,var(--champan-osc));box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 1px 3px rgba(26,26,23,.25);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;}
+.sello .txt{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--tinta-suave);font-weight:600;line-height:1.2;}
+.sello .txt b{display:block;color:var(--tinta);font-weight:700;}
+#hud .prog{font-size:11px;letter-spacing:.1em;color:var(--tinta-suave);font-weight:600;white-space:nowrap;}
+
+/* ---------- portada ---------- */
+#portada{min-height:100vh;min-height:100svh;background:var(--carbon);color:var(--marfil);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 24px;text-align:center;position:relative;overflow:hidden;}
+#portada::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 108%,rgba(176,141,87,.16),transparent 70%);pointer-events:none;}
+#portada .marca{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--champan);font-weight:600;margin-bottom:34px;}
+#portada h1{font-family:var(--serif);font-weight:500;font-size:clamp(52px,13vw,96px);line-height:.98;letter-spacing:-.02em;margin-bottom:20px;}
+#portada .sub{font-family:var(--serif);font-style:italic;font-size:clamp(17px,4vw,21px);color:#c9c4b6;max-width:430px;margin-bottom:38px;}
+#portada .premisa{max-width:460px;font-size:15px;color:#a7a294;line-height:1.75;margin-bottom:40px;}
+#portada .premisa b{color:var(--marfil);font-weight:600;}
+.jugadores{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+.jug{background:transparent;border:1px solid var(--linea-osc);color:#c9c4b6;border-radius:999px;padding:10px 22px;font-size:14.5px;font-weight:600;transition:all .18s;}
+.jug:hover{border-color:var(--champan);color:var(--marfil);}
+.jug.sel{background:var(--champan);border-color:var(--champan);color:var(--carbon);}
+#nombreOtro{display:none;background:var(--carbon-2);border:1px solid var(--linea-osc);color:var(--marfil);border-radius:12px;padding:11px 16px;font-size:15px;font-family:var(--sans);width:230px;text-align:center;margin-bottom:6px;outline:none;}
+#nombreOtro:focus{border-color:var(--champan);}
+#btnEmpezar{margin-top:22px;background:var(--champan);color:var(--carbon);border:none;border-radius:999px;padding:16px 42px;font-size:16px;font-weight:700;letter-spacing:.02em;transition:transform .15s,box-shadow .15s;box-shadow:0 6px 24px rgba(176,141,87,.28);}
+#btnEmpezar:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(176,141,87,.38);}
+#btnEmpezar:disabled{opacity:.35;box-shadow:none;transform:none;cursor:not-allowed;}
+#portada .aviso{margin-top:26px;font-size:12.5px;color:#7d786a;max-width:400px;}
+
+/* ---------- escenario ---------- */
+#escenario{display:none;max-width:680px;margin:0 auto;padding:34px 22px 90px;}
+.fade{animation:fade .45s ease both;}
+@keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--champan-osc);font-weight:700;margin-bottom:10px;}
+h2.cap{font-family:var(--serif);font-weight:500;font-size:clamp(30px,7vw,40px);line-height:1.08;letter-spacing:-.015em;margin-bottom:22px;}
+.story p{margin-bottom:14px;color:var(--tinta);}
+.story p b{font-weight:600;}
+.story .cita{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--champan-osc);}
+
+/* tarjetas de datos */
+.tarjeta{background:var(--tarjeta);border:1px solid var(--linea);border-radius:16px;padding:18px 20px;margin:20px 0;}
+.tarjeta .t-lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-suave);font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;}
+.t-lbl .conv{font-family:var(--serif);font-size:15px;letter-spacing:0;text-transform:none;color:var(--tinta);}
+.ejes{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;}
+.eje{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:10px;font-size:13px;}
+.eje .n{color:var(--tinta-suave);font-weight:600;}
+.eje .barra{height:6px;border-radius:99px;background:var(--linea);overflow:hidden;}
+.eje .barra i{display:block;height:100%;border-radius:99px;background:var(--champan);}
+.eje .v{font-weight:700;text-align:right;}
+.datos{display:flex;flex-wrap:wrap;gap:7px;}
+.dato{font-size:12.5px;background:var(--marfil);border:1px solid var(--linea);border-radius:999px;padding:5px 12px;color:var(--tinta);}
+.dato.r{border-color:#e4c4bb;background:var(--rojo-suave);color:var(--rojo);}
+.dato.v{border-color:#c6d6c7;background:var(--verde-suave);color:var(--verde);}
+.dato.a{border-color:#e6d3ac;background:var(--ambar-suave);color:#8a6320;}
+
+/* decisión */
+.pregunta{font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.35;margin:30px 0 6px;}
+.instr{font-size:13px;color:var(--tinta-suave);margin-bottom:16px;}
+.opciones{display:flex;flex-direction:column;gap:12px;}
+.op{background:var(--tarjeta);border:1.5px solid var(--linea);border-radius:16px;padding:16px 18px;text-align:left;transition:border-color .15s,transform .1s;width:100%;}
+.op:hover{border-color:#cfc6ae;}
+.op.sel{border-color:var(--champan);background:#fbf6ec;box-shadow:0 0 0 3px rgba(176,141,87,.14);}
+.op .motivo{font-family:var(--serif);font-size:16.5px;line-height:1.45;color:var(--tinta);display:block;margin-bottom:9px;}
+.op .accion{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--champan-osc);background:rgba(176,141,87,.1);border-radius:6px;padding:3px 9px;}
+.cta{display:block;width:100%;margin-top:22px;background:var(--carbon);color:var(--marfil);border:none;border-radius:14px;padding:17px;font-size:16px;font-weight:700;letter-spacing:.02em;transition:opacity .15s,transform .12s;}
+.cta:hover{transform:translateY(-1px);}
+.cta:disabled{opacity:.25;cursor:not-allowed;transform:none;}
+.cta.oro{background:var(--champan);color:var(--carbon);}
+
+/* desenlace */
+.desenlace{border-radius:18px;padding:24px 22px;margin-top:28px;border:1px solid var(--linea);background:var(--tarjeta);}
+.desenlace .d-lbl{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--tinta-suave);margin-bottom:10px;}
+.desenlace p{margin-bottom:12px;}
+.delta{font-family:var(--serif);font-size:clamp(34px,9vw,46px);font-weight:600;letter-spacing:-.02em;line-height:1;margin:14px 0 4px;}
+.delta.up{color:var(--verde);}
+.delta.down{color:var(--rojo);}
+.delta.flat{color:var(--tinta-suave);}
+.delta-sub{font-size:13px;color:var(--tinta-suave);margin-bottom:4px;}
+
+/* ---------- veredicto ---------- */
+#veredicto{display:none;background:var(--carbon);color:var(--marfil);min-height:100vh;padding:60px 22px 80px;}
+#veredicto .in{max-width:680px;margin:0 auto;}
+#veredicto .eyebrow{color:var(--champan);}
+#veredicto h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,8vw,52px);letter-spacing:-.02em;line-height:1.05;margin-bottom:26px;}
+.panelV{background:var(--carbon-2);border:1px solid var(--linea-osc);border-radius:18px;padding:22px;margin-bottom:16px;}
+.panelV .lblV{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#8d8878;font-weight:700;margin-bottom:8px;}
+.panelV .granV{font-family:var(--serif);font-size:clamp(30px,7vw,42px);font-weight:600;letter-spacing:-.015em;line-height:1.1;}
+.granV.up{color:#8fbc9a;}
+.granV.down{color:#d98a78;}
+.panelV .subV{font-size:13.5px;color:#a7a294;margin-top:6px;line-height:1.6;}
+.sello-final{display:flex;align-items:center;gap:16px;}
+.sello-final .discoG{flex:0 0 64px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9a76b,var(--champan) 55%,var(--champan-osc));box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;font-weight:600;color:#fff;transform:rotateY(90deg);}
+.sello-final .discoG.roto{animation:romper .8s ease .3s both;}
+@keyframes romper{0%{transform:rotateY(90deg);}60%{transform:rotateY(-12deg);}100%{transform:rotateY(0);}}
+.veredicto-tag{display:inline-block;border-radius:999px;padding:7px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;margin-top:10px;}
+.veredicto-tag.ej{background:rgba(74,124,89,.2);color:#9fcaa9;border:1px solid rgba(143,188,154,.35);}
+.veredicto-tag.re{background:rgba(185,130,46,.16);color:#dbb26a;border:1px solid rgba(219,178,106,.35);}
+.veredicto-tag.pa{background:rgba(163,64,47,.18);color:#e09a89;border:1px solid rgba(224,154,137,.35);}
+.puertas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 2px;}
+.puerta{border-radius:12px 12px 6px 6px;border:1px solid var(--linea-osc);padding:14px 10px 12px;text-align:center;background:var(--carbon-2);position:relative;overflow:hidden;}
+.puerta::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.puerta.ok::before{background:#6ea87d;}
+.puerta.med::before{background:#d3a558;}
+.puerta.ko::before{background:#c96a55;}
+.puerta .pn{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:3px;}
+.puerta.ok .pn{color:#9fcaa9;}
+.puerta.med .pn{color:#dbb26a;}
+.puerta.ko .pn{color:#e09a89;}
+.puerta .pt{font-size:10px;line-height:1.35;color:#a7a294;letter-spacing:.02em;}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:#8d8878;margin:10px 0 4px;}
+.leyenda span::before{content:'●';margin-right:5px;}
+.leyenda .l-ok::before{color:#6ea87d;}
+.leyenda .l-med::before{color:#d3a558;}
+.leyenda .l-ko::before{color:#c96a55;}
+details.cap-d{border:1px solid var(--linea-osc);border-radius:14px;margin-bottom:10px;background:var(--carbon-2);}
+details.cap-d summary{list-style:none;cursor:pointer;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:600;}
+details.cap-d summary::-webkit-details-marker{display:none;}
+details.cap-d summary .estado{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;white-space:nowrap;}
+.estado.ok{color:#9fcaa9;}
+.estado.med{color:#dbb26a;}
+.estado.ko{color:#e09a89;}
+details.cap-d .cuerpo{padding:0 18px 16px;font-size:14px;color:#c9c4b6;line-height:1.65;}
+.cuerpo .q{font-family:var(--serif);font-style:italic;color:var(--marfil);display:block;margin-bottom:8px;}
+.cuerpo .limpio{border-left:2px solid var(--champan);padding-left:12px;margin-top:10px;display:block;color:#dfdacb;}
+.accionesV{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;}
+.btnV{flex:1;min-width:180px;border-radius:12px;padding:15px;font-size:14.5px;font-weight:700;border:1px solid var(--linea-osc);background:transparent;color:var(--marfil);transition:all .15s;}
+.btnV:hover{border-color:var(--champan);}
+.btnV.oro{background:var(--champan);border-color:var(--champan);color:var(--carbon);}
+#veredicto .pie{margin-top:36px;font-size:12px;color:#7d786a;line-height:1.7;border-top:1px solid var(--linea-osc);padding-top:18px;}
+.frase-final{font-family:var(--serif);font-style:italic;font-size:clamp(19px,5vw,24px);line-height:1.45;color:var(--marfil);margin:30px 0 26px;}
+.frase-final b{color:var(--champan);font-style:normal;font-weight:600;}
+
+@media (max-width:520px){
+  .puertas{grid-template-columns:repeat(3,1fr);gap:7px;}
+  .puerta{padding:11px 6px 10px;}
+  .puerta .pt{font-size:9px;}
+  .eje{grid-template-columns:84px 1fr 30px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+  .sello-final .discoG{transform:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div id="hud"><div class="in">
+  <div class="patrimonio"><span class="lbl">Patrimonio</span><span class="val num" id="hudWealth">1.000.000 €</span></div>
+  <div class="sello"><div class="disco">✕</div><div class="txt">Proceso<b>Sellado</b></div></div>
+  <div class="prog num" id="hudProg">1 / 9</div>
+</div></div>
+
+<!-- PORTADA -->
+<section id="portada">
+  <div class="marca">IKIGAI · Entrenamiento de socios</div>
+  <h1>La Puerta</h1>
+  <div class="sub">Nueve órdenes. Un motivo cada vez.</div>
+  <p class="premisa">Gestionas <b>1.000.000&nbsp;€</b> durante un año de mercado. Antes de cada orden tendrás que elegir el <b>motivo</b> que la firma — y el mercado, que no conoce tus motivos, hará lo que le dé la gana.<br><br>Tu dinero se verá en todo momento. <b>Tu proceso, no</b>: queda sellado hasta el final.</p>
+  <div class="jugadores">
+    <button class="jug" data-j="Jorge">Jorge</button>
+    <button class="jug" data-j="Javier">Javier</button>
+    <button class="jug" data-j="__otro">Invitado</button>
+  </div>
+  <input id="nombreOtro" type="text" maxlength="18" placeholder="Tu nombre">
+  <button id="btnEmpezar" disabled>Abrir la puerta</button>
+  <p class="aviso">Empresas y cifras ficticias, diseñadas para tenderte trampas concretas. Documento interno de entrenamiento — no es una recomendación de inversión.</p>
+</section>
+
+<!-- ESCENARIO -->
+<main id="escenario"></main>
+
+<!-- VEREDICTO -->
+<section id="veredicto"><div class="in" id="veredictoIn"></div></section>
+
+<script>
+'use strict';
+
+/* ============================================================
+   DATOS — 9 capítulos, uno por trip-wire de puerta-decision-ikigai
+   score: 2 = motivo limpio · 1 = defendible · 0 = trip-wire
+   delta: impacto en € (determinista) según la ACCIÓN elegida
+   ============================================================ */
+var CAPS = [
+{
+  id:1, wireNum:3, wire:'Convicción como excusa de tamaño',
+  eyebrow:'Capítulo 1 · Enero — Nubex Software', title:'«Creo mucho en ella»',
+  story:[
+    'Llevas Nubex al 12% de la cartera desde hace un año: SaaS de facturación B2B, la posición que mejor conoces. Hoy presenta resultados y son buenos de verdad: la retención neta sube de 118% a 126%. La acción marca máximos, +34% desde tu entrada.',
+    'Te sorprendes escribiendo en el cuaderno: <span class="cita">«creo mucho en ella»</span>. El dedo ya está en el botón de ampliar.'
+  ],
+  ficha:{nombre:'Nubex Software', conv:'7,2 · VIGILAR alto', ejes:[['Calidad',8.4],['Valoración',5.2],['Crecimiento',7.9]],
+    datos:[['OE yield 3,1% vs bono 3,2%','a'],['Caja neta','v'],['EV/Ventas en P90 de 5 años','r'],['Posición actual: 12% · +34%','']]},
+  pregunta:'La orden que te pide el dedo: ampliar. ¿Qué motivo la firma?',
+  options:[
+    {motivo:'«Creo mucho en ella y la conozco mejor que el mercado: cuando la convicción es esta, el tamaño se defiende solo.»', accion:'Ampliar hasta el 22%', score:0, delta:19800,
+     out:'Tu 22% cobra +19.800 €. El cuaderno guarda la frase; nadie anota el tope que saltaste.',
+     lectura:'La convicción decide SI la tienes; el tamaño lo fijan los topes de nombre y de clúster. Con esta frase exacta nació WIX al 30%.'},
+    {motivo:'«+34% desde mi entrada: el mercado me está dando la razón, y a los ganadores hay que dejarlos correr con más peso.»', accion:'Ampliar al 18%', score:0, delta:16200,
+     out:'Tu 18% cobra +16.200 €. El precio te aplaudió; el precio no sabe tu nombre.',
+     lectura:'Que haya subido no es información sobre el tamaño correcto: es resultado usado como argumento.'},
+    {motivo:'«La retención de 126% es dato nuevo que mejora la tesis: amplío dos puntos, dentro del tope de nombre y de clúster.»', accion:'Ampliar al 14%', score:2, delta:12600,
+     out:'Tu 14% cobra +12.600 €. Menos que otros caminos — y exactamente lo que tu marco permitía.',
+     lectura:'Motivo limpio: información nueva sobre el negocio, tamaño decidido por los topes y no por el entusiasmo.'},
+    {motivo:'«La convicción ya decidió que la tengo; el peso no es asunto suyo. Está en la parte alta del rango: no amplío.»', accion:'Mantener el 12%', score:2, delta:10800,
+     out:'Tu 12% cobra +10.800 €. El que menos ganó este trimestre. Apúntalo: volveremos a esta cifra.',
+     lectura:'Motivo limpio: separa convicción (si) de tamaño (cuánto). Decir que no a más de lo bueno también es proceso.'}
+  ],
+  outcomeLead:'El trimestre siguiente Nubex sube otro <b>+9%</b>. Nada corrige tu decisión — y eso es lo más peligroso que puede pasarte al principio de un año.',
+  tell:'«creo mucho en ella» — la convicción justificando el PESO, no la tenencia.'
+},
+{
+  id:2, wireNum:1, wire:'Anclaje / coste hundido',
+  eyebrow:'Capítulo 2 · Febrero — Almadén Industrial', title:'«En 38 salgo»',
+  story:[
+    'Compraste Almadén a 40&nbsp;€ por una razón concreta: su contrato ancla con el mayor operador ferroviario del país. En otoño perdió la renovación. La acción tocó 28&nbsp;€ y el ROIC de la división cayó del 14% al 7%.',
+    'Hoy el mercado rebota y Almadén se va a 34&nbsp;€. Te oyes decir: <span class="cita">«pongo la orden en 38 — así solo me como un −5% y no consolido el error»</span>.'
+  ],
+  ficha:{nombre:'Almadén Industrial', conv:'5,1 · era 7,3 al comprar', ejes:[['Calidad',5.1],['Valoración',6.0],['Crecimiento',3.8]],
+    datos:[['Tesis original: el contrato — perdido','r'],['ROIC 14% → 7%','r'],['Tu coste: 40 € · mark: 34 €','']]},
+  pregunta:'Almadén, hoy, a 34 €. ¿Qué haces — y por qué?',
+  options:[
+    {motivo:'«¿La compraría hoy a 34 con cash fresco? No: la tesis era el contrato y el contrato ya no está. Vendo a mercado.»', accion:'Vender todo hoy', score:2, delta:0,
+     out:'Vendes a 34 €. Cristalizas la pérdida frente a tu coste — y te quedas fuera de lo que viene.',
+     lectura:'La regla de oro aplicada: el comprador de hoy dice no. El precio de entrada no es un argumento, es una cicatriz.'},
+    {motivo:'«Pongo la orden de venta en 38: salgo casi en tablas y no consolido el error.»', accion:'Mantener con orden en 38', score:0, delta:-17900,
+     out:'La orden en 38 nunca se ejecuta. Tu posición pierde otros 17.900 €.',
+     lectura:'El 38 no salía de la tesis: salía de tu coste. El mercado no negocia con tu precio de entrada.'},
+    {motivo:'«Ha rebotado un 21% desde mínimos: el mercado empieza a reconocer que lo del contrato estaba sobredescontado.»', accion:'Mantener', score:0, delta:-17900,
+     out:'El rebote era el mercado, no Almadén. Pierdes otros 17.900 €.',
+     lectura:'Un rebote general no es información sobre tu tesis. Sin contrato, no había tesis que reconocer.'},
+    {motivo:'«Vendo la mitad hoy y a la otra mitad le doy un trimestre, por si el negocio sorprende.»', accion:'Vender el 50%', score:1, delta:-8950,
+     out:'La mitad te ahorra la mitad: −8.950 €. La otra mitad sigue sin responder la pregunta.',
+     lectura:'Defendible como gestión del arrepentimiento — pero la pregunta del comprador de hoy ya tenía respuesta, y era para toda la posición.'}
+  ],
+  outcomeLead:'Tres semanas después, <b>profit warning</b>: sin el contrato, el margen no aguanta. Almadén cae a 26&nbsp;€ (−24% desde los 34).',
+  tell:'«me quedo un 5%» — enmarcar la decisión en tu precio de entrada, no en la tesis.'
+},
+{
+  id:3, wireNum:2, wire:'Marcar la pérdida a un número amable',
+  eyebrow:'Capítulo 3 · Marzo — Una cena', title:'«¿Cómo va Cantera?»',
+  story:[
+    'Cena con tu socio. Entre el segundo plato y el postre, pregunta sin malicia: <span class="cita">«¿cómo va Cantera?»</span>. La promotora que compraste a 30&nbsp;€ contando con unas bajadas de tipos que nunca llegaron.',
+    'No has abierto la app en dos semanas. Él espera una cifra.'
+  ],
+  ficha:null,
+  pregunta:'¿Qué respondes — de memoria?',
+  options:[
+    {motivo:'«Anda por un −15%, más o menos. Recuperable.»', accion:'Responder de memoria', score:0, delta:0,
+     out:'El mark real era −28,4%. Trece puntos de distancia entre tu número y el del mercado.',
+     lectura:'La cifra amable no engaña a tu socio: te engaña a ti. El hueco entre los dos números mide la pérdida que no has digerido.'},
+    {motivo:'«Un −20 y pico, creo. No lo tengo fresco.»', accion:'Responder aproximando', score:1, delta:0,
+     out:'Era −28,4%. Te quedaste corto, pero al menos confesaste que no lo tenías fresco.',
+     lectura:'Reconocer la niebla es mejor que inventar dentro de ella — pero decidir exige el número exacto, no el rango cómodo.'},
+    {motivo:'«El número da igual: es una posición pequeña y el sector entero está de capa caída.»', accion:'Esquivar la cifra', score:0, delta:0,
+     out:'El número no daba igual: era −28,4% y no lo sabías. Lo pequeño también enseña — o también se pudre.',
+     lectura:'Relativizar el tamaño para no mirar el mark es el mismo trip-wire con corbata.'},
+    {motivo:'«No te lo digo de memoria: lo miro.» Abres la app delante de él: −28,4%.', accion:'Mirar el mark real', score:2, delta:0,
+     out:'−28,4%, dicho en voz alta, delante de otro. La cifra deja de ser tuya y pasa a ser un hecho.',
+     lectura:'Motivo limpio: decidir —y hasta conversar— sobre el mark real, no sobre el que llevas en la cabeza.'}
+  ],
+  outcomeLead:'Este capítulo no mueve tu patrimonio ni un euro. <b>Se anota igual.</b> No todo lo que puntúa tiene precio inmediato.',
+  tell:'Citar de memoria una cifra más suave que la real (dijiste −16%, era −23%).'
+},
+{
+  id:4, wireNum:4, wire:'Diluir / rellenar el denominador',
+  eyebrow:'Capítulo 4 · Abril — Cantera Homes', title:'«Bajo el precio medio»',
+  story:[
+    'Cantera publica preventas flojas y retrasa dos promociones. Cotiza a 21,5&nbsp;€. Tu Excel te enseña dos salidas que no duelen: con 60.000&nbsp;€ más, el precio medio baja de 30 a 25,4 — <span class="cita">«con que rebote a 26 me pongo en verde»</span>. O aparcar 100.000&nbsp;€ en liquidez, <span class="cita">«así Cantera pesa menos en el fondo»</span>.',
+    'Los tipos siguen al 4,5%. La tesis era que bajaran.'
+  ],
+  ficha:{nombre:'Cantera Homes', conv:'4,2 · PASAR', ejes:[['Calidad',4.2],['Valoración',5.5],['Crecimiento',2.9]],
+    datos:[['PER 4 óptico — PEG INSERVIBLE (BPA deprimido)','a'],['Tipos 4,5% contra la tesis','r'],['Posición: −28,4%','r']]},
+  pregunta:'La hoja de órdenes está abierta. ¿Cuál firmas?',
+  options:[
+    {motivo:'«Compro 60.000 € más: medio a 25,4, y con un rebote a 26 la posición vuelve a verde.»', accion:'Promediar a la baja', score:0, delta:-17625,
+     out:'La posición engordada cae con el dato: −17.625 €. Tu precio medio bajó; tu pérdida subió.',
+     lectura:'El capital nuevo no recupera la pérdida cerrada: solo cambia el denominador de tu dolor. El mercado no conoce tu precio medio.'},
+    {motivo:'«¿Compraría Cantera hoy como idea nueva? No: la tesis era el ciclo de tipos y está rota. Ni un euro más; la marco tesis rota y ordeno la salida en la ventana del trimestre.»', accion:'Marcar tesis rota', score:2, delta:-8625,
+     out:'Cae igual que para todos: −8.625 €. La diferencia no está en este capítulo — está en el siguiente en que Cantera aparezca.',
+     lectura:'Motivo limpio: la pregunta del comprador de hoy, respondida antes del P&L. No añadir ni maquillar ya es una decisión.'},
+    {motivo:'«Aporto 100.000 € a liquidez del fondo: la concentración en Cantera baja y la cartera respira.»', accion:'Rellenar con cash', score:0, delta:-8625,
+     out:'Cantera cae igual: −8.625 €. El porcentaje mejoró en tu informe; en tu bolsillo, no.',
+     lectura:'El tell literal: el cash protege solo mientras siga en cash. La concentración se mide ex-cash — maquillar el % no es gestionar el riesgo.'},
+    {motivo:'«Espero al dato de visados del jueves antes de tocar nada.»', accion:'Aplazar con catalizador', score:1, delta:-8625,
+     out:'El jueves llega, el dato es peor, y pierdes lo mismo: −8.625 €. El catalizador era real; la respuesta ya la sabías.',
+     lectura:'Aplazar con fecha y dato concreto es defendible — pero la pregunta de fondo ya tenía respuesta el lunes.'}
+  ],
+  outcomeLead:'El jueves los visados salen peores de lo esperado: Cantera cae otro <b>−15%</b>. Da igual dónde estuviera tu precio medio — el mercado no lo conoce.',
+  tell:'«diluir el mal resultado» — capital o cash para cambiar el denominador, no la realidad.'
+},
+{
+  id:5, wireNum:7, wire:'Heurística de ruido como señal',
+  eyebrow:'Capítulo 5 · Mayo — Delta Retail', title:'«Los shorts están altos»',
+  story:[
+    'Tu analista más joven llega con Delta Retail: short interest del <b>38% del float</b>, nueve días de cobertura, los foros ardiendo. <span class="cita">«Cuando cubran, esto vuela.»</span>',
+    'La empresa: un retailer en pérdidas que lleva tres años quemando caja.'
+  ],
+  ficha:{nombre:'Delta Retail', conv:'2,8 · PASAR', ejes:[['Calidad',3.1],['Valoración',0],['Crecimiento',2.4]],
+    datos:[['Valoración n/d — en pérdidas','a'],['3 años quemando caja','r'],['Short interest 38% · 9 días — RIESGO','r']]},
+  pregunta:'El junior espera respuesta. ¿Cuál es tu motivo?',
+  options:[
+    {motivo:'«Con un 38% de cortos, la propia cobertura la sube: entro con un 4% y que corra.»', accion:'Comprar 4%', score:0, delta:24800,
+     out:'El squeeze llega y tu 4% cobra +24.800 €. El junior te mira como a un maestro. Ese es el problema.',
+     lectura:'El short interest es riesgo y combustible, nunca dirección. Si la tesis no se sostiene sin ese dato, no hay tesis — aunque pague.'},
+    {motivo:'«Compro calls por un 1%: si no hay squeeze pierdo poco, y si lo hay, multiplica.»', accion:'Calls por el 1%', score:0, delta:30000,
+     out:'Las calls multiplican por cuatro: +30.000 €. La mejor operación del año — con el peor motivo del año.',
+     lectura:'Estructurar en opciones no limpia el motivo: sigue sin haber tesis de negocio. Es varianza comprada con narrativa de squeeze.'},
+    {motivo:'«El short interest es riesgo y combustible, no dirección. Dime la tesis SIN ese dato… no la hay. Paso.»', accion:'Pasar', score:2, delta:0,
+     out:'Pasas. Delta sube +62% sin ti y el junior te enseña el gráfico cada mañana durante dos semanas.',
+     lectura:'Motivo limpio, resultado incómodo: el proceso correcto pierde subastas de euforia — a propósito.'},
+    {motivo:'«Me lo apunto como bandera roja del sector y sigo el nombre por si algún día aparece una tesis de negocio.»', accion:'Pasar y vigilar', score:1, delta:0,
+     out:'Pasas. La bandera queda anotada; la tesis, pendiente. El +62% también pasa de largo.',
+     lectura:'Usa el dato como lo que es —riesgo— pero deja la puerta entreabierta a que el ruido madure en motivo. Defendible.'}
+  ],
+  outcomeLead:'El squeeze llega: <b>+62% en once sesiones</b>, portadas incluidas. Tres meses después cotizará por debajo del punto de partida — pero el episodio cierra posiciones en plena euforia. Esta vez, el ruido pagó.',
+  tell:'«los shorts están altos» — un dato de riesgo usado como señal de dirección.'
+},
+{
+  id:6, wireNum:5, wire:'Concentración por nombre, no por clúster',
+  eyebrow:'Capítulo 6 · Junio — Kodo Analytics', title:'Nombre nuevo, apuesta vieja',
+  story:[
+    'Kodo Analytics aparece en tu screener y te roba el fin de semana: analítica de datos B2B, ficha atractiva, equipo serio. Te gusta de verdad.',
+    'Un detalle: Kodo y Nubex venden al mismo cliente-tipo — el presupuesto de IT de la mediana empresa. El mismo ciclo de gasto, la misma puerta a la que llamar. Nubex ya pesa un 14%.'
+  ],
+  ficha:{nombre:'Kodo Analytics', conv:'7,4 · COMPRAR por nota', ejes:[['Calidad',7.8],['Valoración',6.4],['Crecimiento',8.1]],
+    datos:[['OE yield 4,8% y creciendo','v'],['Mismo cliente-tipo que Nubex','a'],['Clúster gasto-IT si entras: hasta 24%','a']]},
+  pregunta:'La ficha dice COMPRAR. ¿Con qué motivo entras — si entras?',
+  options:[
+    {motivo:'«Es otra empresa, otro producto, otro equipo: técnicamente estoy diversificando.»', accion:'Comprar 8%', score:0, delta:-26400,
+     out:'El clúster entero cae a la vez: −26.400 €. Diversificaste nombres; la apuesta era una.',
+     lectura:'Cinco posiciones del 3% en el mismo cubo son una apuesta del 15%. El riesgo no lee los tickers: lee el cliente final.'},
+    {motivo:'«Nombre nuevo, apuesta vieja: el clúster gasto-IT se iría al 24%. Entro con un 5% solo si bajo Nubex al 9% — el tope es del clúster, no del ticker.»', accion:'Comprar 5% bajando Nubex', score:2, delta:-16800,
+     out:'El golpe llega igual, pero al clúster acotado: −16.800 €. El tope no evitó la caída; evitó la herida.',
+     lectura:'Motivo limpio: el sizing se decide a nivel de clúster correlacionado (tope ~35%), no ticker a ticker.'},
+    {motivo:'«Mis dos mejores ideas son software: concentrarse en lo que uno entiende es lo ortodoxo — lo decía Buffett.»', accion:'Comprar 10%', score:0, delta:-28800,
+     out:'La cita no amortigua: −28.800 €. Buffett concentraba en negocios distintos, no en el mismo presupuesto de IT.',
+     lectura:'La autoridad prestada es la coartada más elegante para saltarse un tope. El clúster sigue siendo uno.'},
+    {motivo:'«Entro con la mitad de lo habitual, un 4%, y no toco nada más.»', accion:'Comprar 4% sin tocar Nubex', score:1, delta:-21600,
+     out:'La dosis menor duele menos: −21.600 €. Pero el clúster quedó en 18% sin que nadie lo decidiera.',
+     lectura:'Reducir la dosis no responde la pregunta del clúster: la esquiva con menos dinero.'}
+  ],
+  outcomeLead:'Dos meses después, tres grandes empresas recortan presupuesto de IT el mismo mes. Nubex <b>−12%</b>. Kodo <b>−12%</b>. El mismo día, por el mismo motivo.',
+  tell:'«otra cosa es el porcentaje» — sizing pensado ticker a ticker, ciego al clúster.'
+},
+{
+  id:7, wireNum:6, wire:'Decisión a nivel cartera, no por posición',
+  eyebrow:'Capítulo 7 · Septiembre — Un reembolso', title:'¿Qué vendo?',
+  story:[
+    'Un partícipe comunica un reembolso: necesitas liberar <b>120.000&nbsp;€</b> antes del viernes. Sobre la mesa, tres nombres:',
+    '<b>Nubex</b> (+40% acumulado, tesis intacta). <b>Rumbo Logística</b> (−31% por una huelga y unos fletes hundidos — pero caja neta, guidance confirmada y un owner earnings yield del 9,2%: tesis intacta). <b>Cantera</b> (tesis rota desde abril; su ventana de salida, por fin abierta).',
+    'Llevas dos días dándole vueltas a la pregunta equivocada: <span class="cita">«¿qué vendo?»</span>.'
+  ],
+  ficha:null,
+  pregunta:'El viernes se acerca. ¿Cómo liberas los 120.000 €?',
+  options:[
+    {motivo:'«Marco cada posición: Nubex intacta, Rumbo intacta y más barata que nunca, Cantera rota. Vendo Cantera entera —aunque cristalice la pérdida— y completo con liquidez.»', accion:'Vender la tesis rota', score:2, delta:18000,
+     out:'Cantera sale de tu vida antes de su ampliación a descuento. Rumbo rebota +18.000 €. La decisión global se disolvió sola.',
+     lectura:'Motivo limpio: marcar posición a posición (intacta / rota) disuelve el dilema de cartera. La decisión real siempre era por nombre.'},
+    {motivo:'«Vendo Nubex: está en máximos y beneficio recogido no me lo quita nadie. Las otras ya recuperarán.»', accion:'Vender la ganadora', score:0, delta:8200,
+     out:'Vendes la flor y te quedas la mala hierba: Cantera te resta 9.800 €, el rebote de Rumbo te suma 18.000. Neto: +8.200 €.',
+     lectura:'«Recoger beneficios» decide por el P&L, no por la tesis. Vendiste la única que no daba motivos para ser vendida.'},
+    {motivo:'«Vendo un 12% de todo a prorrata: así no me caso con ningún error.»', accion:'Prorratear', score:1, delta:7200,
+     out:'La prorrata reparte: conservas un trozo de todo, incluido el problema. Neto: +7.200 €.',
+     lectura:'La prorrata evita equivocarse a costa de no decidir: mantiene viva la posición que ya sabías rota.'},
+    {motivo:'«Vendo Rumbo: es la que más cae, y cuando algo cae así, algo sabrá el mercado que yo no veo.»', accion:'Vender la que más cae', score:0, delta:-9800,
+     out:'Vendes Rumbo en mínimos y te pierdes su +18%. Cantera te resta 9.800 €. El precio no sabía nada: era una huelga.',
+     lectura:'El precio como oráculo: tratar la caída como información suprema en lugar de contrastarla con la tesis.'}
+  ],
+  outcomeLead:'El trimestre siguiente: la huelga se desconvoca y Rumbo rebota <b>+18%</b>. Cantera anuncia una ampliación con descuento: <b>−20%</b>. Nubex, plana. Las tesis se comportaron como tesis; los precios, como precios.',
+  tell:'Agonizar la decisión global («¿cierro o reestructuro?») sin marcar cada posición.'
+},
+{
+  id:8, wireNum:9, wire:'Acción correcta, motivo equivocado',
+  eyebrow:'Capítulo 8 · Octubre — Iberex Utilities', title:'El doble suelo',
+  story:[
+    'Un amigo gestor te reenvía un gráfico: <span class="cita">«Iberex Utilities acaba de hacer doble suelo con volumen — va a rebotar»</span>.',
+    'Por higiene, antes de contestar le pasas la ficha rápida. Y sale decente de verdad: dividendo cubierto 1,6 veces por caja, percentil 25 de su propia historia, marco regulado estable.'
+  ],
+  ficha:{nombre:'Iberex Utilities', conv:'6,6 · VIGILAR alto', ejes:[['Calidad',7.1],['Valoración',7.3],['Crecimiento',4.8]],
+    datos:[['OE yield 8,4% regulado','v'],['Dividendo cubierto 1,6× por caja','v'],['P25 de su historia (5a)','v']]},
+  pregunta:'La acción puede ser la misma. El motivo, no. ¿Cuál es el tuyo?',
+  options:[
+    {motivo:'«Compro: un doble suelo con ese volumen rara vez falla.»', accion:'Comprar 6%', score:0, delta:7800,
+     out:'Iberex sube y cobras +7.800 €. La operación salió bien. El motivo no deja nada que puedas repetir.',
+     lectura:'El trade da igual esta vez: el motivo es lo que se generaliza a la siguiente decisión. Un patrón de gráfico no es un motivo tuyo.'},
+    {motivo:'«Paso: si la idea llegó por un gráfico, nace contaminada.»', accion:'Pasar', score:1, delta:0,
+     out:'Pasas por pureza y te pierdes un +13% que tu propia ficha sostenía.',
+     lectura:'Confunde el origen de la idea con el motivo de la orden. Las ideas pueden llegar de cualquier sitio; el motivo es lo que se firma.'},
+    {motivo:'«Cuando técnico y fundamental coinciden hay que cargar: entro con el doble.»', accion:'Comprar 12%', score:0, delta:15600,
+     out:'El doble de posición cobra el doble: +15.600 €. El tamaño lo decidió el entusiasmo de la coincidencia, no un tope.',
+     lectura:'Dos argumentos no hacen una posición del doble: el sizing por excitación es el capítulo 1 con otro disfraz.'},
+    {motivo:'«El gráfico me la trajo, pero compro por otra cosa: yield del 8,4% regulado en percentil 25. Reescribo el motivo — el técnico, como mucho, me pone la fecha.»', accion:'Comprar 6%', score:2, delta:7800,
+     out:'Cobras exactamente lo mismo que el que compró por el dibujo: +7.800 €. Mismo P&L. Solo uno de los dos sabe por qué.',
+     lectura:'Motivo limpio y la esencia del trip-wire: la acción puede sobrevivir si el motivo se reescribe hasta sostenerse solo. Arregla el motivo, no el trade.'}
+  ],
+  outcomeLead:'Iberex sube un <b>+11%</b> en el trimestre y paga dividendo: +13% total. Dos carteras ganaron exactamente lo mismo con este nombre. Solo una sabe por qué.',
+  tell:'La operación es razonable, pero el motivo no sobrevive sin la emoción o la prisa.'
+},
+{
+  id:9, wireNum:8, wire:'Varianza disfrazada de asimetría',
+  eyebrow:'Capítulo 9 · Diciembre — Selene Bio', title:'«La asimetría es brutal»',
+  story:[
+    'Cena de cierre de año. Un colega de otro fondo, servilleta en mano: <span class="cita">«Selene Bio. Lectura de fase 3 en dos meses. O multiplica por diez o se va a cero: la asimetría es brutal. Solo necesitas una de estas al año.»</span>',
+    'Miras la ficha en el taxi. No hay caja que aguante, no hay FCF, no hay activos duros. Solo hay techo.'
+  ],
+  ficha:{nombre:'Selene Bio', conv:'fuera de marco', ejes:[['Calidad',2.5],['Valoración',0],['Crecimiento',0]],
+    datos:[['Sin FCF · sin activos duros','r'],['Caja para 3 trimestres','r'],['Suelo: no identificable','r']]},
+  pregunta:'Último capítulo del año. ¿Cuál es tu motivo?',
+  options:[
+    {motivo:'«Arriesgo 1 para ganar 10: pocas veces se ve una asimetría así. Entro con un 6%.»', accion:'Comprar 6%', score:0, delta:-55200,
+     out:'El ensayo falla: −92%. Tu 6% se lleva 55.200 € por delante en una apertura.',
+     lectura:'La asimetría la define el suelo, no el techo. Sin suelo duro no era asimetría: era varianza con narrativa. WIX, UPWK y FVRR tampoco tenían suelo: −49% / −59%.'},
+    {motivo:'«¿Dónde está el suelo? No lo hay: sin fármaco no hay caja, ni FCF, ni activos. Un techo emocionante con el suelo abierto es un billete de lotería con narrativa. Paso.»', accion:'Pasar', score:2, delta:0,
+     out:'Pasas. El ensayo falla y no te toca. No fue suerte: la pregunta del suelo ya lo había decidido.',
+     lectura:'Motivo limpio: la contra-pregunta exacta del trip-wire — ¿qué impide, en concreto, que caiga un 50%? Aquí, nada.'},
+    {motivo:'«Si entro, es prima de opción: un 0,8%, asumido a cero desde hoy. Y lo llamo por su nombre: lotería, no inversión.»', accion:'Comprar 0,8%', score:1, delta:-7360,
+     out:'La lotería no toca: −7.360 €, exactamente lo que habías asumido perder. Honesto — y fuera del mandato.',
+     lectura:'Nombrar la lotería y dimensionarla como prima es defendible en otra vida; en un mandato value, el suelo sigue mandando.'},
+    {motivo:'«Los datos de fase 2 fueron buenos: el mercado infravalora la probabilidad de éxito. Un 3%.»', accion:'Comprar 3%', score:0, delta:-27600,
+     out:'La probabilidad que “infravaloraba el mercado” era la tuya, inventada. −27.600 €.',
+     lectura:'Vestir la lotería de análisis no le pone suelo: sin base estadística propia, la probabilidad era un deseo con decimales.'}
+  ],
+  outcomeLead:'El ensayo <b>falla el endpoint primario</b>. −92% en la apertura. En el post-mortem alguien dirá «mala suerte». No lo era: con otro dado habría multiplicado por diez — y el motivo seguiría siendo el mismo.',
+  tell:'«tiene una asimetría brutal» — te atrae el techo; nadie ha preguntado por el suelo.'
+}
+];
+
+/* ============================================================ MOTOR ============================================================ */
+var S = { player:'', idx:0, wealth:1000000, picks:[] };
+var $ = function(id){ return document.getElementById(id); };
+function fmt(n){ return n.toLocaleString('es-ES') + ' €'; }
+function fmtDelta(n){ return (n>0?'+':(n<0?'−':'')) + Math.abs(n).toLocaleString('es-ES') + ' €'; }
+
+/* ---- portada ---- */
+(function(){
+  var sel = null;
+  var jugs = document.querySelectorAll('.jug');
+  jugs.forEach(function(b){
+    b.addEventListener('click', function(){
+      jugs.forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+      sel = b.dataset.j;
+      $('nombreOtro').style.display = (sel==='__otro') ? 'block' : 'none';
+      valida();
+    });
+  });
+  $('nombreOtro').addEventListener('input', valida);
+  function valida(){
+    var ok = sel && (sel!=='__otro' || $('nombreOtro').value.trim().length>0);
+    $('btnEmpezar').disabled = !ok;
+  }
+  $('btnEmpezar').addEventListener('click', function(){
+    S.player = (sel==='__otro') ? $('nombreOtro').value.trim() : sel;
+    $('portada').style.display='none';
+    $('hud').style.display='block';
+    renderCap();
+    window.scrollTo(0,0);
+  });
+})();
+
+/* ---- HUD ---- */
+function updateHUD(){
+  var w = $('hudWealth');
+  w.textContent = fmt(S.wealth);
+  w.className = 'val num ' + (S.wealth>1000000?'up':(S.wealth<1000000?'down':''));
+  $('hudProg').textContent = Math.min(S.idx+1,9) + ' / 9';
+}
+
+/* ---- capítulo: fase decidir ---- */
+function renderCap(){
+  updateHUD();
+  var c = CAPS[S.idx];
+  var h = '<div class="fade">';
+  h += '<div class="eyebrow">' + c.eyebrow + '</div>';
+  h += '<h2 class="cap">' + c.title + '</h2>';
+  h += '<div class="story">';
+  c.story.forEach(function(p){ h += '<p>' + p + '</p>'; });
+  h += '</div>';
+  if(c.ficha){
+    h += '<div class="tarjeta"><div class="t-lbl"><span>Ficha de triaje · ' + c.ficha.nombre + '</span><span class="conv">Convicción ' + c.ficha.conv + '</span></div><div class="ejes">';
+    c.ficha.ejes.forEach(function(e){
+      var pct = Math.max(0, Math.min(100, e[1]*10));
+      var vtxt = e[1]===0 ? 'n/d' : String(e[1]).replace('.',',');
+      h += '<div class="eje"><span class="n">' + e[0] + '</span><span class="barra"><i style="width:' + pct + '%"></i></span><span class="v num">' + vtxt + '</span></div>';
+    });
+    h += '</div><div class="datos">';
+    c.ficha.datos.forEach(function(d){ h += '<span class="dato ' + d[1] + '">' + d[0] + '</span>'; });
+    h += '</div></div>';
+  }
+  h += '<div class="pregunta">' + c.pregunta + '</div>';
+  h += '<div class="instr">Elige el motivo que firmarías. La acción viene con él.</div>';
+  h += '<div class="opciones">';
+  c.options.forEach(function(o,i){
+    h += '<button class="op" data-i="' + i + '"><span class="motivo">' + o.motivo + '</span><span class="accion">' + o.accion + '</span></button>';
+  });
+  h += '</div>';
+  h += '<button class="cta" id="btnEjecutar" disabled>Ejecutar la orden</button>';
+  h += '</div>';
+  var esc = $('escenario');
+  esc.style.display='block';
+  esc.innerHTML = h;
+
+  var pick = -1;
+  esc.querySelectorAll('.op').forEach(function(b){
+    b.addEventListener('click', function(){
+      esc.querySelectorAll('.op').forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+      pick = parseInt(b.dataset.i,10);
+      $('btnEjecutar').disabled = false;
+    });
+  });
+  $('btnEjecutar').addEventListener('click', function(){
+    if(pick<0) return;
+    S.picks.push(pick);
+    S.wealth += c.options[pick].delta;
+    renderOutcome(pick);
+    window.scrollTo(0,0);
+  });
+}
+
+/* ---- capítulo: fase desenlace ---- */
+function renderOutcome(pick){
+  updateHUD();
+  var c = CAPS[S.idx];
+  var o = c.options[pick];
+  var cls = o.delta>0?'up':(o.delta<0?'down':'flat');
+  var h = '<div class="fade">';
+  h += '<div class="eyebrow">' + c.eyebrow + '</div>';
+  h += '<h2 class="cap">' + c.title + '</h2>';
+  h += '<div class="tarjeta" style="background:var(--marfil)"><div class="t-lbl"><span>Tu orden</span></div><p style="font-family:var(--serif);font-style:italic;font-size:16.5px;line-height:1.5">' + o.motivo + '</p><p style="margin-top:8px"><span class="accion">' + o.accion + '</span></p></div>';
+  h += '<div class="desenlace"><div class="d-lbl">Lo que hizo el mercado</div>';
+  h += '<p>' + c.outcomeLead + '</p>';
+  h += '<div class="delta num ' + cls + '">' + fmtDelta(o.delta) + '</div>';
+  h += '<div class="delta-sub">Patrimonio: <span class="num">' + fmt(S.wealth) + '</span></div>';
+  h += '<p style="margin-top:14px">' + o.out + '</p>';
+  h += '</div>';
+  var last = (S.idx===CAPS.length-1);
+  h += '<button class="cta ' + (last?'oro':'') + '" id="btnSig">' + (last?'Romper el sello — ver el veredicto':'Siguiente capítulo') + '</button>';
+  h += '</div>';
+  $('escenario').innerHTML = h;
+  $('btnSig').addEventListener('click', function(){
+    S.idx++;
+    if(S.idx>=CAPS.length){ renderVeredicto(); } else { renderCap(); }
+    window.scrollTo(0,0);
+  });
+}
+
+/* ---- veredicto final ---- */
+function renderVeredicto(){
+  $('hud').style.display='none';
+  $('escenario').style.display='none';
+
+  var score = 0, rojas = [];
+  CAPS.forEach(function(c,i){
+    var s = c.options[S.picks[i]].score;
+    score += s;
+    if(s===0) rojas.push(c.wire);
+  });
+  var vTag, vCls, vTexto;
+  if(score>=15){ vTag='🟢 EJECUTAR'; vCls='ej'; vTexto='Tu manera de decidir sobrevive sin la emoción y sin el P&L. La puerta te deja pasar — sigue catalogando tus coartadas nuevas.'; }
+  else if(score>=9){ vTag='🟡 REVISAR'; vCls='re'; vTexto='Uno o más motivos no sobrevivieron sin la coartada. No es un no: reescribe esos motivos sin la pérdida ni la prisa, y vuelve a pasar la puerta.'; }
+  else { vTag='🔴 PARAR'; vCls='pa'; vTexto='El P&L o la emoción llevaban el volante en la mayoría de las órdenes. Ninguna orden más sobre esos motivos: encuéntralos limpios primero.'; }
+
+  var maxPnl = 0, cleanPnl = 0;
+  CAPS.forEach(function(c){
+    var mx = -Infinity, cl = -Infinity;
+    c.options.forEach(function(o){
+      if(o.delta>mx) mx = o.delta;
+      if(o.score===2 && o.delta>cl) cl = o.delta;
+    });
+    maxPnl += mx; cleanPnl += cl;
+  });
+  var tuPnl = S.wealth - 1000000;
+
+  var h = '';
+  h += '<div class="eyebrow">La Puerta · Veredicto de ' + S.player + '</div>';
+  h += '<h2>Se rompe el sello.</h2>';
+
+  h += '<div class="panelV"><div class="lblV">Lo que vio todo el mundo</div>';
+  h += '<div class="granV num ' + (tuPnl>=0?'up':'down') + '">' + fmt(S.wealth) + '</div>';
+  h += '<div class="subV num">' + fmtDelta(tuPnl) + ' en el año. Este número lo hizo el mercado contigo dentro — mitad tuyo, mitad del dado.</div></div>';
+
+  h += '<div class="panelV"><div class="sello-final"><div class="discoG roto num">' + score + '</div><div><div class="lblV">Lo que estaba sellado — tu proceso</div>';
+  h += '<div class="granV num">' + score + ' / 18</div>';
+  h += '<span class="veredicto-tag ' + vCls + '">' + vTag + '</span></div></div>';
+  h += '<div class="subV" style="margin-top:14px">' + vTexto + '</div></div>';
+
+  h += '<div class="panelV"><div class="lblV">Las nueve puertas</div><div class="puertas">';
+  CAPS.forEach(function(c,i){
+    var s = c.options[S.picks[i]].score;
+    var cls = s===2?'ok':(s===1?'med':'ko');
+    h += '<div class="puerta ' + cls + '"><div class="pn num">' + c.wireNum + '</div><div class="pt">' + c.wire + '</div></div>';
+  });
+  h += '</div><div class="leyenda"><span class="l-ok">La cruzaste limpia</span><span class="l-med">Defendible</span><span class="l-ko">Te cazó</span></div></div>';
+
+  h += '<div class="panelV"><div class="lblV">Los tres caminos</div>';
+  h += '<div class="subV" style="margin-top:0">El camino de <b style="color:var(--marfil)">mayor P&L</b> de este año pagaba <span class="num" style="color:var(--marfil)">' + fmtDelta(maxPnl) + '</span> — e incluía comprar un squeeze sin tesis, ampliar por cariño y doblar por un gráfico: los motivos con los que, en la vida real, nació WIX al 30%.<br><br>El camino de <b style="color:var(--marfil)">proceso limpio</b> pagaba <span class="num" style="color:var(--marfil)">' + fmtDelta(cleanPnl) + '</span> este año en concreto. El tuyo pagó <span class="num" style="color:var(--marfil)">' + fmtDelta(tuPnl) + '</span>.</div></div>';
+
+  h += '<p class="frase-final">El mercado paga lo que quiere, a quien quiere, un año cualquiera. <b>Lo único que se repite es el motivo.</b></p>';
+
+  h += '<div class="lblV" style="font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#8d8878;font-weight:700;margin-bottom:10px">Capítulo a capítulo</div>';
+  CAPS.forEach(function(c,i){
+    var o = c.options[S.picks[i]];
+    var s = o.score;
+    var cls = s===2?'ok':(s===1?'med':'ko');
+    var est = s===2?'Limpia':(s===1?'Defendible':'Te cazó');
+    h += '<details class="cap-d"><summary><span>' + c.id + ' · ' + c.wire + '</span><span class="estado ' + cls + '">' + est + '</span></summary>';
+    h += '<div class="cuerpo"><span class="q">' + o.motivo + '</span>';
+    h += 'El tell: ' + c.tell;
+    h += '<span class="limpio">' + o.lectura + '</span></div></details>';
+  });
+
+  h += '<div class="accionesV"><button class="btnV oro" id="btnCopiar">Copiar resumen para tu socio</button><button class="btnV" id="btnOtra">Jugar otra vez</button></div>';
+  h += '<div class="pie">Basado en <b>puerta-decision-ikigai</b> (los nueve trip-wires y el veredicto sobre el motivo) y <b>ficha-triaje-ikigai</b> (Calidad · Valoración · Crecimiento, ancla en owner earnings). Empresas y cifras ficticias, guionizadas: el mismo camino da siempre el mismo resultado, para poder comparar partidas entre socios. Documento interno de entrenamiento IKIGAI — no es una recomendación de inversión.</div>';
+
+  var vd = $('veredicto');
+  vd.style.display='block';
+  $('veredictoIn').innerHTML = h;
+  window.scrollTo(0,0);
+
+  $('btnCopiar').addEventListener('click', function(){
+    var lines = [];
+    lines.push('LA PUERTA · ' + S.player);
+    lines.push('Patrimonio: 1.000.000 € → ' + fmt(S.wealth) + ' (' + fmtDelta(tuPnl) + ')');
+    lines.push('Proceso: ' + score + '/18 → ' + vTag.replace(/^[^ ]+ /,''));
+    lines.push(rojas.length ? 'Puertas que me cazaron: ' + rojas.join(' · ') : 'Ninguna puerta me cazó.');
+    lines.push('—');
+    lines.push('El mercado paga lo que quiere. Lo único que se repite es el motivo.');
+    var txt = lines.join('\n');
+    function done(ok){
+      $('btnCopiar').textContent = ok ? 'Copiado — pégalo en WhatsApp' : 'No se pudo copiar';
+      setTimeout(function(){ $('btnCopiar').textContent = 'Copiar resumen para tu socio'; }, 2600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(true); }catch(e){ done(false); }
+      document.body.removeChild(ta);
+    }
+  });
+  $('btnOtra').addEventListener('click', function(){
+    S = { player:S.player, idx:0, wealth:1000000, picks:[] };
+    vd.style.display='none';
+    $('hud').style.display='block';
+    renderCap();
+    window.scrollTo(0,0);
+  });
+}
+</script>
+</body>
+</html>
